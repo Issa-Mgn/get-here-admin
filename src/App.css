@@ -1,0 +1,146 @@
+/* ── Layout global ─────────────────────────────────────── */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg);
+}
+
+.sidebar-wrapper {
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.main-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.page-area {
+  flex: 1;
+  padding: 2rem;
+  overflow-x: hidden;
+}
+
+/* Mobile overlay */
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 99;
+  backdrop-filter: blur(2px);
+}
+
+/* ── Shared components ─────────────────────────────────── */
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.page-header h2 {
+  font-size: 1rem; font-weight: 700;
+  color: var(--text-2);
+  letter-spacing: 0.3px;
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--accent); color: #fff;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.8px;
+  text-transform: uppercase; padding: 10px 20px;
+  border: none; border-radius: 6px;
+  cursor: pointer; text-decoration: none;
+  transition: background 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn-primary:hover  { background: #e04a00; }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: transparent; color: var(--text-2);
+  font-size: 0.78rem; font-weight: 600;
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 6px; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+.btn-danger {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: transparent; color: #f44336;
+  font-size: 0.78rem; font-weight: 600;
+  padding: 9px 18px;
+  border: 1px solid rgba(244,67,54,0.25);
+  border-radius: 6px; cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-danger:hover { background: rgba(244,67,54,0.1); }
+
+.label-sm {
+  font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--accent); display: block; margin-bottom: 0.3rem;
+}
+
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.3px;
+}
+
+/* ── FAB ───────────────────────────────────────────────── */
+.fab {
+  display: none;
+  position: fixed;
+  bottom: calc(64px + 1.2rem);
+  right: 1.2rem;
+  width: 52px; height: 52px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(255,85,0,0.45);
+  z-index: 80;
+  transition: transform 0.15s, box-shadow 0.15s;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fab:hover  { transform: scale(1.07); }
+.fab:active { transform: scale(0.95); }
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Masquer la sidebar complètement */
+  .sidebar-wrapper { display: none; }
+
+  .page-area {
+    padding: 1rem 0.9rem;
+    padding-bottom: calc(64px + 1rem);
+  }
+  .fab { display: flex; }
+
+  /* Cards moins de padding */
+  .card { padding: 1rem; }
+
+  /* Page header compact */
+  .page-header { margin-bottom: 1.2rem; }
+}

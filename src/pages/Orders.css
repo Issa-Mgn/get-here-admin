@@ -1,0 +1,161 @@
+/* ── Orders Page ──────────────────────────────────────── */
+.orders-page { display: flex; flex-direction: column; gap: 1.2rem; }
+
+/* Stats */
+.orders-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+}
+.orders-stat-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.stat-value { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+.stat-label { font-size: 0.68rem; color: var(--text-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; }
+
+/* Filters */
+.orders-filters {
+  display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+}
+.filter-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0 12px; flex-shrink: 0;
+}
+.filter-search i { color: var(--text-3); font-size: 0.85rem; }
+.filter-search input {
+  background: none; border: none; outline: none;
+  color: var(--text); font-size: 0.85rem; padding: 8px 0; width: 220px;
+}
+.filter-search input::placeholder { color: var(--text-3); }
+.filter-search button { background: none; border: none; color: var(--text-3); font-size: 0.85rem; padding: 2px; cursor: pointer; }
+
+.status-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.status-tabs button {
+  display: flex; align-items: center; gap: 5px;
+  background: none; border: 1px solid var(--border);
+  color: var(--text-3);
+  font-family: "Outfit", sans-serif; font-size: 0.72rem; font-weight: 600;
+  padding: 5px 12px; border-radius: 20px; cursor: pointer;
+  transition: all 0.15s;
+}
+.status-tabs button span {
+  background: rgba(255,255,255,0.06);
+  border-radius: 10px; padding: 1px 6px; font-size: 0.65rem;
+}
+.status-tabs button:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+.status-tabs button.active { background: var(--accent-bg); border-color: rgba(255,85,0,0.35); color: var(--accent); }
+.status-tabs button.active span { background: rgba(255,85,0,0.15); }
+
+/* Orders list */
+.orders-list { display: flex; flex-direction: column; gap: 6px; }
+
+.order-card { padding: 0; overflow: hidden; transition: border-color 0.2s; }
+.order-card.is-open { border-color: rgba(255,85,0,0.2); }
+
+.order-card__header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.2rem; cursor: pointer; gap: 1rem; flex-wrap: wrap;
+  transition: background 0.15s;
+}
+.order-card__header:hover { background: rgba(255,255,255,0.02); }
+
+.order-card__left { display: flex; align-items: center; gap: 1rem; }
+.order-id {
+  font-family: monospace; font-size: 0.72rem;
+  color: var(--text-3); flex-shrink: 0; min-width: 80px;
+}
+.order-customer strong { display: block; font-size: 0.85rem; color: var(--text); }
+.order-customer span   { font-size: 0.72rem; color: var(--text-3); }
+
+.order-card__right {
+  display: flex; align-items: center; gap: 1rem; flex-shrink: 0; flex-wrap: wrap;
+}
+.order-total { font-weight: 800; color: var(--accent); font-size: 0.92rem; }
+.order-date  { font-size: 0.72rem; color: var(--text-3); }
+.order-chevron { color: var(--text-3); font-size: 0.75rem; transition: transform 0.2s; }
+
+/* Detail */
+.order-card__detail {
+  padding: 0 1.2rem 1.2rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.order-items h5 {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text-3);
+  margin: 1rem 0 0.7rem;
+}
+.items-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.items-table th {
+  text-align: left; padding: 0.45rem 0.6rem;
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+}
+.items-table td {
+  padding: 0.6rem 0.6rem;
+  color: var(--text-2);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.items-table tfoot td { border-top: 1px solid var(--border); border-bottom: none; }
+.item-subtotal { font-weight: 700; color: var(--text); text-align: right; }
+.total-label  { text-align: right; color: var(--text-3); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+.total-val    { color: var(--accent); font-size: 1rem; }
+
+.order-actions-row {
+  display: flex; align-items: center; gap: 1rem;
+  margin-top: 1rem; padding-top: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  flex-wrap: wrap;
+}
+.status-change { display: flex; align-items: center; gap: 0.6rem; }
+.status-change label { font-size: 0.72rem; color: var(--text-3); white-space: nowrap; }
+.status-change select {
+  background: var(--bg-3); border: 1px solid var(--border);
+  color: var(--text); font-family: "Outfit", sans-serif;
+  font-size: 0.78rem; padding: 6px 10px; border-radius: 7px;
+  outline: none; cursor: pointer;
+}
+.status-change select option { background: #1a1a1a; }
+
+.btn-wa-order {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(37,211,102,0.08); color: #25d366;
+  border: 1px solid rgba(37,211,102,0.2);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;
+  padding: 7px 14px; border-radius: 7px;
+  text-decoration: none; transition: background 0.15s;
+}
+.btn-wa-order:hover { background: rgba(37,211,102,0.15); }
+
+/* Empty */
+.empty-state { padding: 3rem; text-align: center; color: var(--text-3); }
+.empty-state i { font-size: 2rem; display: block; margin-bottom: 0.6rem; }
+.empty-state p { font-size: 0.85rem; }
+
+@media (max-width: 900px) {
+  .orders-stats { grid-template-columns: repeat(3, 1fr); }
+  .order-card__right { gap: 0.6rem; }
+}
+@media (max-width: 600px) {
+  .orders-stats { grid-template-columns: repeat(2, 1fr); }
+  .orders-stat-card { padding: 0.8rem; }
+  .stat-value { font-size: 1.1rem; }
+
+  .order-card__header { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .order-card__right { width: 100%; justify-content: space-between; }
+  .order-date { display: none; }
+
+  /* Filtres */
+  .filter-search input { width: 100%; }
+  .filter-search { width: 100%; }
+  .orders-filters { flex-direction: column; align-items: stretch; }
+
+  /* Items table dans le détail */
+  .items-table th:nth-child(3),
+  .items-table td:nth-child(3) { display: none; }
+}

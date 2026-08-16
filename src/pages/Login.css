@@ -1,0 +1,176 @@
+/* ── Login Page ─────────────────────────────────────────── */
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Fond décoratif */
+.login-page::before {
+  content: "";
+  position: absolute;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,85,0,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: 18px;
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Logo */
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.login-logo img {
+  width: 42px; height: 42px;
+  object-fit: contain; border-radius: 10px;
+}
+.login-logo__name {
+  display: block;
+  font-size: 1.3rem; font-weight: 800;
+  color: var(--text); letter-spacing: -0.3px;
+}
+.login-logo__name em { font-style: normal; color: var(--accent); }
+.login-logo__badge {
+  display: block;
+  font-size: 0.58rem; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Heading */
+.login-heading h1 {
+  font-size: 1.5rem; font-weight: 800;
+  color: var(--text); letter-spacing: -0.4px;
+  margin-bottom: 0.3rem;
+}
+.login-heading p {
+  font-size: 0.82rem; color: var(--text-3);
+}
+
+/* Form */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.login-field label {
+  font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.4px; color: var(--text-2);
+}
+
+.login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.login-input-wrap > i {
+  position: absolute; left: 12px;
+  color: var(--text-3); font-size: 0.9rem;
+  pointer-events: none;
+}
+.login-input-wrap input {
+  width: 100%;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  font-family: "Outfit", sans-serif;
+  font-size: 0.9rem;
+  padding: 11px 42px 11px 38px;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.login-input-wrap input:focus {
+  border-color: rgba(255,85,0,0.5);
+  background: rgba(255,85,0,0.03);
+}
+.login-input-wrap input::placeholder { color: var(--text-4); }
+
+.login-eye {
+  position: absolute; right: 10px;
+  background: none; border: none;
+  color: var(--text-3); font-size: 0.9rem;
+  padding: 4px; cursor: pointer;
+  transition: color 0.15s;
+}
+.login-eye:hover { color: var(--text-2); }
+
+/* Error */
+.login-error {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(244,67,54,0.08);
+  border: 1px solid rgba(244,67,54,0.2);
+  color: #f44336;
+  border-radius: 8px; padding: 0.7rem 1rem;
+  font-size: 0.8rem; font-weight: 500;
+}
+.login-error i { font-size: 0.85rem; flex-shrink: 0; }
+
+/* Submit */
+.login-submit {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--accent); color: #fff;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.88rem; font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 13px;
+  border: none; border-radius: 9px;
+  cursor: pointer; margin-top: 0.3rem;
+  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+}
+.login-submit:hover:not(:disabled) { background: #e04a00; }
+.login-submit:active:not(:disabled) { transform: scale(0.98); }
+.login-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Spinner */
+.login-spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Hint */
+.login-hint {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 0.7rem; color: var(--text-4);
+  text-align: center;
+}
+.login-hint i { color: var(--text-3); }
+
+/* Responsive */
+@media (max-width: 440px) {
+  .login-card { padding: 2rem 1.4rem; border-radius: 14px; }
+  .login-input-wrap input { font-size: 16px; } /* évite zoom auto iOS */
+}
