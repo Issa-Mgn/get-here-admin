@@ -33,16 +33,7 @@ L'adresse Network s'affiche dans le terminal au démarrage — tape-la sur ton t
 
 ---
 
-## Connexion
 
-| Champ     | Valeur par défaut         |
-|-----------|---------------------------|
-| Téléphone | `+229 01 29 14 01 43`     |
-| Mot de passe | `gethere2026`          |
-
-Les identifiants sont modifiables dans **Paramètres** une fois connecté.
-
----
 
 ## Structure
 
