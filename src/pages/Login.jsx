@@ -6,79 +6,72 @@ import "./Login.css";
 
 export default function Login({ onLogin }) {
   const navigate = useNavigate();
-  const [phone, setPhone]       = useState("");
+  const [phone,    setPhone]    = useState("");
   const [password, setPassword] = useState("");
-  const [showPwd, setShowPwd]   = useState(false);
-  const [error, setError]       = useState("");
-  const [loading, setLoading]   = useState(false);
+  const [showPwd,  setShowPwd]  = useState(false);
+  const [error,    setError]    = useState("");
+  const [loading,  setLoading]  = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!phone.trim() || !password.trim()) {
-      setError("Remplis tous les champs.");
-      return;
-    }
+    if (!phone.trim() || !password.trim()) { setError("Champs requis."); return; }
     setLoading(true);
     setError("");
-
-    // Petit délai pour simuler une requête (effet pro)
-    await new Promise(r => setTimeout(r, 600));
-
+    await new Promise(r => setTimeout(r, 500));
     const ok = login(phone, password);
     setLoading(false);
-
-    if (ok) {
-      onLogin();
-      navigate("/", { replace: true });
-    } else {
-      setError("Numéro ou mot de passe incorrect.");
-    }
+    if (ok) { onLogin(); navigate("/", { replace: true }); }
+    else setError("Numéro ou mot de passe incorrect.");
   };
 
   return (
-    <div className="login-page">
-      <div className="login-card">
+    <div className="lp">
 
-        {/* Logo */}
-        <div className="login-logo">
-          <img src={logo} alt="GetHere" />
-          <div>
-            <span className="login-logo__name">Get<em>Here</em></span>
-            <span className="login-logo__badge">Admin</span>
+      {/* ── Panneau gauche ── */}
+      <div className="lp__left">
+        <div className="lp__brand">
+          <img src={logo} alt="GetHere" className="lp__logo" />
+          <span className="lp__name">Get<em>Here</em></span>
+        </div>
+        <p className="lp__tagline">
+          Tableau de bord<br />administrateur
+        </p>
+        <div className="lp__deco" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+
+      {/* ── Panneau droit ── */}
+      <div className="lp__right">
+        <form className="lp__form" onSubmit={handleSubmit} noValidate>
+
+          <div className="lp__form-header">
+            <span className="lp__tag">ADMIN</span>
+            <h1>Connexion</h1>
           </div>
-        </div>
 
-        <div className="login-heading">
-          <h1>Connexion</h1>
-          <p>Accède à ton tableau de bord</p>
-        </div>
-
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-
-          {/* Numéro de téléphone */}
-          <div className="login-field">
-            <label htmlFor="phone">Numéro de téléphone</label>
-            <div className="login-input-wrap">
-              <i className="bi bi-phone" />
-              <input
-                id="phone"
-                type="tel"
-                placeholder="+229 01 00 00 00 00"
-                value={phone}
-                onChange={e => { setPhone(e.target.value); setError(""); }}
-                autoComplete="tel"
-                autoFocus
-              />
-            </div>
+          {/* Téléphone */}
+          <div className="lp__field">
+            <label htmlFor="lp-phone">Téléphone</label>
+            <input
+              id="lp-phone"
+              type="tel"
+              placeholder="+229 01 00 00 00 00"
+              value={phone}
+              onChange={e => { setPhone(e.target.value); setError(""); }}
+              autoComplete="tel"
+              autoFocus
+            />
           </div>
 
           {/* Mot de passe */}
-          <div className="login-field">
-            <label htmlFor="password">Mot de passe</label>
-            <div className="login-input-wrap">
-              <i className="bi bi-lock" />
+          <div className="lp__field">
+            <label htmlFor="lp-pwd">Mot de passe</label>
+            <div className="lp__pwd-wrap">
               <input
-                id="password"
+                id="lp-pwd"
                 type={showPwd ? "text" : "password"}
                 placeholder="••••••••"
                 value={password}
@@ -87,37 +80,26 @@ export default function Login({ onLogin }) {
               />
               <button
                 type="button"
-                className="login-eye"
+                className="lp__eye"
                 onClick={() => setShowPwd(v => !v)}
-                aria-label={showPwd ? "Masquer" : "Afficher"}
+                tabIndex={-1}
+                aria-label={showPwd ? "Masquer" : "Voir"}
               >
                 <i className={`bi bi-eye${showPwd ? "-slash" : ""}`} />
               </button>
             </div>
           </div>
 
-          {/* Erreur */}
-          {error && (
-            <div className="login-error">
-              <i className="bi bi-exclamation-circle" />
-              {error}
-            </div>
-          )}
+          {error && <p className="lp__error">{error}</p>}
 
-          {/* Submit */}
-          <button type="submit" className="login-submit" disabled={loading}>
+          <button type="submit" className="lp__submit" disabled={loading}>
             {loading
-              ? <><span className="login-spinner" /> Connexion…</>
-              : <><i className="bi bi-arrow-right-circle" /> Se connecter</>
+              ? <span className="lp__spinner" />
+              : "Entrer"
             }
           </button>
 
         </form>
-
-        <p className="login-hint">
-          <i className="bi bi-shield-lock" />
-          Accès réservé aux administrateurs GetHere
-        </p>
       </div>
     </div>
   );
