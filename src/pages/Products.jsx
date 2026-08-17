@@ -1,35 +1,66 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { getProducts, saveProducts, formatPrice, getCategories } from "../data/store";
+import { fetchProducts, deleteProduct, updateProduct, formatPrice, normalizeProduct } from "../data/store";
+import { fetchCategories } from "../data/store";
 import ProductPreview from "../components/ProductPreview";
 import "./Products.css";
 
 export default function Products() {
-  const [products, setProducts] = useState(getProducts());
-  const [search, setSearch]       = useState("");
-  const [cat, setCat]             = useState("all");
+  const [products,  setProducts]  = useState([]);
+  const [categories,setCats]      = useState([]);
+  const [search,    setSearch]    = useState("");
+  const [cat,       setCat]       = useState("all");
   const [confirmId, setConfirmId] = useState(null);
   const [previewProduct, setPreviewProduct] = useState(null);
-  const categories = getCategories();
+  const [loading,   setLoading]   = useState(true);
+  const [error,     setError]     = useState("");
 
+  /* ── Chargement initial ── */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [pRes, cRes] = await Promise.all([fetchProducts(), fetchCategories()]);
+        if (cancelled) return;
+        setProducts((pRes.products ?? []).map(normalizeProduct));
+        setCats(cRes.categories ?? []);
+      } catch (e) {
+        if (!cancelled) setError(e.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  /* ── Filtrage local ── */
   const filtered = products.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
     const matchCat    = cat === "all" || p.category === cat;
     return matchSearch && matchCat;
   });
 
-  const togglePublish = (id) => {
-    const updated = products.map(p => p.id === id ? { ...p, published: !p.published } : p);
-    setProducts(updated);
-    saveProducts(updated);
+  /* ── Toggle publié ── */
+  const togglePublish = async (id) => {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    try {
+      const { product } = await updateProduct(id, { published: !p.published });
+      setProducts(prev => prev.map(x => x.id === id ? normalizeProduct(product) : x));
+    } catch (e) { alert(e.message); }
   };
 
-  const deleteProduct = (id) => {
-    const updated = products.filter(p => p.id !== id);
-    setProducts(updated);
-    saveProducts(updated);
-    setConfirmId(null);
+  /* ── Suppression ── */
+  const handleDelete = async (id) => {
+    try {
+      await deleteProduct(id);
+      setProducts(prev => prev.filter(p => p.id !== id));
+      setConfirmId(null);
+    } catch (e) { alert(e.message); }
   };
+
+  if (loading) return <div className="page-loading"><span className="page-spinner" /></div>;
+  if (error)   return <div className="page-error"><i className="bi bi-wifi-off" /> {error}</div>;
 
   return (
     <div className="products-page">
@@ -52,10 +83,8 @@ export default function Products() {
         <div className="filter-search">
           <i className="bi bi-search" />
           <input
-            type="text"
-            placeholder="Rechercher un produit..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
+            type="text" placeholder="Rechercher un produit..."
+            value={search} onChange={e => setSearch(e.target.value)}
           />
           {search && <button onClick={() => setSearch("")}><i className="bi bi-x" /></button>}
         </div>
@@ -64,11 +93,7 @@ export default function Products() {
             Tout ({products.length})
           </button>
           {categories.map(c => (
-            <button
-              key={c.id}
-              className={cat === c.id ? "active" : ""}
-              onClick={() => setCat(c.id)}
-            >
+            <button key={c.id} className={cat === c.id ? "active" : ""} onClick={() => setCat(c.id)}>
               {c.label} ({products.filter(p => p.category === c.id).length})
             </button>
           ))}
@@ -79,33 +104,22 @@ export default function Products() {
       <div className="card products-table-wrap">
         {filtered.length === 0 ? (
           <div className="empty-state">
-            <i className="bi bi-box-seam" />
-            <p>Aucun produit trouvé</p>
+            <i className="bi bi-box-seam" /><p>Aucun produit trouvé</p>
           </div>
         ) : (
           <table className="products-table">
             <thead>
               <tr>
-                <th>Produit</th>
-                <th>Catégorie</th>
-                <th>Prix</th>
-                <th>Stock</th>
-                <th>Vues</th>
-                <th>Commandes</th>
-                <th>Statut</th>
-                <th>Actions</th>
+                <th>Produit</th><th>Catégorie</th><th>Prix</th>
+                <th>Stock</th><th>Vues</th><th>Commandes</th>
+                <th>Statut</th><th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map(p => (
                 <tr key={p.id}>
-                  {/* Produit — cliquable pour aperçu */}
                   <td>
-                    <div
-                      className="product-cell product-cell--clickable"
-                      onClick={() => setPreviewProduct(p)}
-                      title="Voir l'aperçu"
-                    >
+                    <div className="product-cell product-cell--clickable" onClick={() => setPreviewProduct(p)} title="Aperçu">
                       <img src={p.image} alt={p.name} className="product-thumb" />
                       <div>
                         <span className="product-name">{p.name}</span>
@@ -128,33 +142,20 @@ export default function Products() {
                   <td className="num-cell">{p.views}</td>
                   <td className="num-cell">{p.orders}</td>
                   <td>
-                    <button
-                      className={`publish-btn ${p.published ? "on" : "off"}`}
-                      onClick={() => togglePublish(p.id)}
-                    >
-                      <span className="toggle-track">
-                        <span className="toggle-thumb" />
-                      </span>
+                    <button className={`publish-btn ${p.published ? "on" : "off"}`} onClick={() => togglePublish(p.id)}>
+                      <span className="toggle-track"><span className="toggle-thumb" /></span>
                       <span>{p.published ? "Publié" : "Masqué"}</span>
                     </button>
                   </td>
                   <td>
                     <div className="action-btns">
-                      <button
-                        className="action-btn preview"
-                        title="Aperçu"
-                        onClick={() => setPreviewProduct(p)}
-                      >
+                      <button className="action-btn preview" title="Aperçu" onClick={() => setPreviewProduct(p)}>
                         <i className="bi bi-eye" />
                       </button>
                       <Link to={`/produits/${p.id}/edit`} className="action-btn edit" title="Modifier">
                         <i className="bi bi-pencil" />
                       </Link>
-                      <button
-                        className="action-btn delete"
-                        title="Supprimer"
-                        onClick={() => setConfirmId(p.id)}
-                      >
+                      <button className="action-btn delete" title="Supprimer" onClick={() => setConfirmId(p.id)}>
                         <i className="bi bi-trash" />
                       </button>
                     </div>
@@ -166,15 +167,12 @@ export default function Products() {
         )}
       </div>
 
-      {/* Modal aperçu produit */}
+      {/* Aperçu */}
       {previewProduct && (
-        <ProductPreview
-          product={previewProduct}
-          onClose={() => setPreviewProduct(null)}
-        />
+        <ProductPreview product={previewProduct} onClose={() => setPreviewProduct(null)} />
       )}
 
-      {/* Modal confirmation suppression */}
+      {/* Confirm suppression */}
       {confirmId !== null && (
         <div className="modal-overlay" onClick={() => setConfirmId(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
@@ -183,7 +181,7 @@ export default function Products() {
             <p>Cette action est irréversible.</p>
             <div className="modal-actions">
               <button className="btn-ghost" onClick={() => setConfirmId(null)}>Annuler</button>
-              <button className="btn-danger" onClick={() => deleteProduct(confirmId)}>
+              <button className="btn-danger" onClick={() => handleDelete(confirmId)}>
                 <i className="bi bi-trash" /> Supprimer
               </button>
             </div>

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getCredentials } from "../data/auth";
+import { getAdminInfo } from "../data/auth";
 import "./Topbar.css";
 
 const TITLES = {
@@ -17,7 +17,7 @@ export default function Topbar({ onLogout }) {
   const navigate     = useNavigate();
   const title = TITLES[pathname] || TITLES[pathname.replace(/\/\d+\/edit$/, "")] || "GetHere Admin";
 
-  const creds = getCredentials();
+  const creds = getAdminInfo();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 

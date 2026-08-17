@@ -1,8 +1,11 @@
+import { useState, useEffect } from "react";
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
-  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid
+  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from "recharts";
-import { getProducts, getOrders, getActivity, formatPrice, getCategories } from "../data/store";
+import { apiGetOverview, apiGetTopProducts, apiGetWeekly, apiGetOrdersByStatus } from "../data/api";
+import { apiGetCategories, apiGetProducts } from "../data/api";
+import { formatPrice, normalizeProduct } from "../data/store";
 import "./Activity.css";
 
 const COLORS = ["#ff5500", "#25d366", "#2196f3", "#9c27b0", "#ffc107", "#f44336"];
@@ -13,82 +16,113 @@ const CustomTooltip = ({ active, payload, label }) => {
     <div className="chart-tooltip">
       <p className="chart-tooltip__label">{label}</p>
       {payload.map((p, i) => (
-        <p key={i} style={{ color: p.color }}>
-          {p.name} : <strong>{p.value}</strong>
-        </p>
+        <p key={i} style={{ color: p.color }}>{p.name} : <strong>{p.value}</strong></p>
       ))}
     </div>
   );
 };
 
 export default function Activity() {
-  const products = getProducts();
-  const orders   = getOrders();
-  const weekly   = getActivity();
+  const [weekly,     setWeekly]     = useState([]);
+  const [catData,    setCatData]    = useState([]);
+  const [topViewed,  setTopViewed]  = useState([]);
+  const [statusData, setStatusData] = useState([]);
+  const [insights,   setInsights]   = useState({});
+  const [loading,    setLoading]    = useState(true);
+  const [error,      setError]      = useState("");
 
-  // Répartition par catégorie — dynamique
-  const catData = getCategories().map((c, i) => ({
-    name: c.label,
-    value: getProducts().filter(p => p.category === c.id).reduce((s, p) => s + p.views, 0),
-    color: COLORS[i % COLORS.length],
-  })).filter(d => d.value > 0);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [weeklyRes, topViewRes, topOrdRes, statusRes, catsRes, prodsRes] = await Promise.all([
+          apiGetWeekly(),
+          apiGetTopProducts({ by: "views",  limit: 8 }),
+          apiGetTopProducts({ by: "orders", limit: 1 }),
+          apiGetOrdersByStatus(),
+          apiGetCategories(),
+          apiGetProducts({ published: "true" }),
+        ]);
+        if (cancelled) return;
 
-  // Revenu par jour (simulé)
-  const revenueData = weekly.map(d => ({
-    date: d.date,
-    revenu: d.orders * 18000,
-    commandes: d.orders,
-  }));
+        // Weekly
+        setWeekly((weeklyRes.weekly ?? []).map(d => ({
+          ...d,
+          revenu: d.orders * 18000,
+        })));
 
-  // Top articles les plus vus
-  const topViewed = [...products].sort((a, b) => b.views - a.views).slice(0, 8);
+        // Top vus
+        const tv = (topViewRes.products ?? []).map(normalizeProduct);
+        setTopViewed(tv);
 
-  // Répartition commandes par statut
-  const statusData = [
-    { name: "Livrées",      value: orders.filter(o => o.status === "livré").length,      color: "#25d366" },
-    { name: "En cours",     value: orders.filter(o => o.status === "en cours").length,   color: "#ffc107" },
-    { name: "Confirmées",   value: orders.filter(o => o.status === "confirmé").length,   color: "#2196f3" },
-    { name: "En attente",   value: orders.filter(o => o.status === "en attente").length, color: "#ff5500" },
-  ].filter(d => d.value > 0);
+        // Insights
+        const mostOrdered = (topOrdRes.products ?? [])[0];
+        const allProds    = (prodsRes.products  ?? []).map(normalizeProduct);
+        const lowStock    = allProds.filter(p => p.stock <= 5);
+        setInsights({ mostViewed: tv[0], mostOrdered: normalizeProduct(mostOrdered ?? {}), lowStock });
 
-  // Insight : produit le plus populaire
-  const mostViewed  = topViewed[0];
-  const mostOrdered = [...products].sort((a, b) => b.orders - a.orders)[0];
-  const lowStock    = products.filter(p => p.stock <= 5);
+        // Catégories
+        const cats = catsRes.categories ?? [];
+        setCatData(cats.map((c, i) => ({
+          name:  c.label,
+          value: allProds.filter(p => p.category === c.id).reduce((s, p) => s + (p.views ?? 0), 0),
+          color: COLORS[i % COLORS.length],
+        })).filter(d => d.value > 0));
+
+        // Statuts commandes
+        const sc = statusRes.statusCounts ?? {};
+        const STATUS_LABELS = { "livré": "Livrées", "en cours": "En cours", "confirmé": "Confirmées", "en attente": "En attente", "annulé": "Annulées" };
+        const STATUS_CLR    = { "livré": "#25d366", "en cours": "#ffc107", "confirmé": "#2196f3", "en attente": "#ff5500", "annulé": "#f44336" };
+        setStatusData(
+          Object.entries(sc)
+            .filter(([, v]) => v > 0)
+            .map(([k, v]) => ({ name: STATUS_LABELS[k] ?? k, value: v, color: STATUS_CLR[k] ?? "#aaa" }))
+        );
+
+      } catch (e) {
+        if (!cancelled) setError(e.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  if (loading) return <div className="page-loading"><span className="page-spinner" /></div>;
+  if (error)   return <div className="page-error"><i className="bi bi-wifi-off" /> {error}</div>;
+
+  const { mostViewed, mostOrdered, lowStock = [] } = insights;
 
   return (
     <div className="activity-page">
 
-      {/* ── Insights ── */}
+      {/* Insights */}
       <section className="insights-section">
         <span className="label-sm">Insights automatiques</span>
         <div className="insights-grid">
-
           <div className="insight-card accent">
             <i className="bi bi-eye-fill" />
             <div>
               <span>Article le plus consulté</span>
-              <strong>{mostViewed?.name}</strong>
-              <small>{mostViewed?.views} vues · Publiez plus d'articles similaires !</small>
+              <strong>{mostViewed?.name ?? "—"}</strong>
+              <small>{mostViewed?.views ?? 0} vues · Publiez plus d'articles similaires !</small>
             </div>
           </div>
-
           <div className="insight-card green">
             <i className="bi bi-bag-check-fill" />
             <div>
               <span>Article le plus commandé</span>
-              <strong>{mostOrdered?.name}</strong>
-              <small>{mostOrdered?.orders} commandes · Assurez-vous d'avoir du stock</small>
+              <strong>{mostOrdered?.name ?? "—"}</strong>
+              <small>{mostOrdered?.orders ?? 0} commandes · Assurez-vous d'avoir du stock</small>
             </div>
           </div>
-
           {lowStock.length > 0 ? (
             <div className="insight-card red">
               <i className="bi bi-exclamation-triangle-fill" />
               <div>
                 <span>Stock faible ({lowStock.length} produit{lowStock.length > 1 ? "s" : ""})</span>
                 <strong>{lowStock.map(p => p.name).join(", ")}</strong>
-                <small>Réapprovisionnez ces articles rapidement</small>
+                <small>Réapprovisionnez rapidement</small>
               </div>
             </div>
           ) : (
@@ -101,23 +135,17 @@ export default function Activity() {
               </div>
             </div>
           )}
-
         </div>
       </section>
 
-      {/* ── Charts ── */}
+      {/* Charts */}
       <div className="activity-charts-row">
-
-        {/* Revenu hebdo */}
         <div className="card">
           <div className="chart-header">
-            <div>
-              <span className="label-sm">Semaine en cours</span>
-              <h3>Revenu estimé par jour</h3>
-            </div>
+            <div><span className="label-sm">Semaine en cours</span><h3>Revenu estimé par jour</h3></div>
           </div>
           <ResponsiveContainer width="100%" height={230}>
-            <AreaChart data={revenueData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+            <AreaChart data={weekly} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
               <defs>
                 <linearGradient id="gradRev" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%"  stopColor="#ff5500" stopOpacity={0.3} />
@@ -133,13 +161,9 @@ export default function Activity() {
           </ResponsiveContainer>
         </div>
 
-        {/* Répartition par catégorie */}
         <div className="card">
           <div className="chart-header">
-            <div>
-              <span className="label-sm">Vues par catégorie</span>
-              <h3>Popularité des catégories</h3>
-            </div>
+            <div><span className="label-sm">Vues par catégorie</span><h3>Popularité des catégories</h3></div>
           </div>
           <div className="pie-wrap">
             <ResponsiveContainer width="50%" height={200}>
@@ -161,26 +185,23 @@ export default function Activity() {
             </div>
           </div>
         </div>
-
       </div>
 
       <div className="activity-charts-row">
-
-        {/* Top produits vues - barres horizontales */}
         <div className="card">
           <div className="chart-header">
-            <div>
-              <span className="label-sm">Performance</span>
-              <h3>Top 8 articles les plus vus</h3>
-            </div>
+            <div><span className="label-sm">Performance</span><h3>Top 8 articles les plus vus</h3></div>
           </div>
           <div className="hbar-list">
             {topViewed.map((p, i) => (
               <div key={p.id} className="hbar-item">
-                <span className="hbar-rank">#{i+1}</span>
+                <span className="hbar-rank">#{i + 1}</span>
                 <span className="hbar-name">{p.name}</span>
                 <div className="hbar-track">
-                  <div className="hbar-fill" style={{ width: `${(p.views / topViewed[0].views) * 100}%`, background: i === 0 ? "#ff5500" : "rgba(255,85,0,0.4)" }} />
+                  <div className="hbar-fill" style={{
+                    width: topViewed[0]?.views ? `${(p.views / topViewed[0].views) * 100}%` : "0%",
+                    background: i === 0 ? "#ff5500" : "rgba(255,85,0,0.4)",
+                  }} />
                 </div>
                 <span className="hbar-val">{p.views}</span>
               </div>
@@ -188,13 +209,9 @@ export default function Activity() {
           </div>
         </div>
 
-        {/* Statut commandes */}
         <div className="card">
           <div className="chart-header">
-            <div>
-              <span className="label-sm">Commandes</span>
-              <h3>Répartition par statut</h3>
-            </div>
+            <div><span className="label-sm">Commandes</span><h3>Répartition par statut</h3></div>
           </div>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={statusData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
@@ -203,7 +220,7 @@ export default function Activity() {
               <YAxis tick={{ fill: "rgba(240,235,227,0.3)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} />
               {statusData.map((d, i) => (
-                <Bar key={i} dataKey="value" name={d.name} fill={d.color} radius={[4,4,0,0]} />
+                <Bar key={i} dataKey="value" name={d.name} fill={d.color} radius={[4, 4, 0, 0]} />
               ))}
             </BarChart>
           </ResponsiveContainer>
@@ -217,7 +234,6 @@ export default function Activity() {
             ))}
           </div>
         </div>
-
       </div>
     </div>
   );

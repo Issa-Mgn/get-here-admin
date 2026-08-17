@@ -17,11 +17,15 @@ export default function Login({ onLogin }) {
     if (!phone.trim() || !password.trim()) { setError("Champs requis."); return; }
     setLoading(true);
     setError("");
-    await new Promise(r => setTimeout(r, 500));
-    const ok = login(phone, password);
-    setLoading(false);
-    if (ok) { onLogin(); navigate("/", { replace: true }); }
-    else setError("Numéro ou mot de passe incorrect.");
+    try {
+      await login(phone, password);
+      onLogin();
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(err.message || "Numéro ou mot de passe incorrect.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { getCredentials, saveCredentials } from "../data/auth";
+import { getAdminInfo, refreshAdminInfo } from "../data/auth";
+import { apiUpdateProfile, apiChangePassword } from "../data/api";
 import "./Settings.css";
 
 const Section = ({ title, children }) => (
@@ -11,16 +11,14 @@ const Section = ({ title, children }) => (
 );
 
 export default function Settings() {
-  const navigate  = useNavigate();
-  const creds     = getCredentials();
+  const admin = getAdminInfo();
 
-  // ── Profil ──
-  const [name,    setName]    = useState(creds.name    ?? "Admin");
-  const [boutique, setBoutique] = useState(creds.boutique ?? "GetHere");
-  const [phone,   setPhone]   = useState(creds.phone   ?? "");
+  const [name,     setName]    = useState(admin.name    ?? "Admin");
+  const [boutique, setBoutique]= useState(admin.boutique ?? "GetHere");
+  const [phone,    setPhone]   = useState(admin.phone   ?? "");
   const [profileSaved, setProfileSaved] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(false);
 
-  // ── Mot de passe ──
   const [currentPwd, setCurrentPwd] = useState("");
   const [newPwd,     setNewPwd]     = useState("");
   const [confirmPwd, setConfirmPwd] = useState("");
@@ -28,28 +26,44 @@ export default function Settings() {
   const [showNew,     setShowNew]     = useState(false);
   const [pwdError,    setPwdError]    = useState("");
   const [pwdSaved,    setPwdSaved]    = useState(false);
+  const [pwdLoading,  setPwdLoading]  = useState(false);
 
-  /* ── Sauvegarde profil ── */
-  const handleSaveProfile = (e) => {
+  /* ── Profil ── */
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!phone.trim() || !name.trim()) return;
-    saveCredentials({ name: name.trim(), boutique: boutique.trim(), phone: phone.trim() });
-    setProfileSaved(true);
-    setTimeout(() => setProfileSaved(false), 2500);
+    setProfileLoading(true);
+    try {
+      await apiUpdateProfile({ name: name.trim(), boutique: boutique.trim(), phone: phone.trim() });
+      await refreshAdminInfo();
+      setProfileSaved(true);
+      setTimeout(() => setProfileSaved(false), 2500);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setProfileLoading(false);
+    }
   };
 
-  /* ── Changement mot de passe ── */
-  const handleSavePwd = (e) => {
+  /* ── Mot de passe ── */
+  const handleSavePwd = async (e) => {
     e.preventDefault();
     setPwdError("");
-    if (!currentPwd) { setPwdError("Remplis le mot de passe actuel."); return; }
-    if (currentPwd !== creds.password) { setPwdError("Mot de passe actuel incorrect."); return; }
-    if (newPwd.length < 6) { setPwdError("Le nouveau mot de passe doit faire au moins 6 caractères."); return; }
+    if (!currentPwd)          { setPwdError("Remplis le mot de passe actuel."); return; }
+    if (newPwd.length < 6)    { setPwdError("Minimum 6 caractères."); return; }
     if (newPwd !== confirmPwd) { setPwdError("Les mots de passe ne correspondent pas."); return; }
-    saveCredentials({ password: newPwd });
-    setCurrentPwd(""); setNewPwd(""); setConfirmPwd("");
-    setPwdSaved(true);
-    setTimeout(() => setPwdSaved(false), 2500);
+
+    setPwdLoading(true);
+    try {
+      await apiChangePassword(currentPwd, newPwd);
+      setCurrentPwd(""); setNewPwd(""); setConfirmPwd("");
+      setPwdSaved(true);
+      setTimeout(() => setPwdSaved(false), 2500);
+    } catch (err) {
+      setPwdError(err.message);
+    } finally {
+      setPwdLoading(false);
+    }
   };
 
   return (
@@ -57,149 +71,96 @@ export default function Settings() {
       <div className="page-header">
         <div>
           <span className="label-sm">Configuration</span>
-          <h2 style={{ color: "var(--text)", fontSize: "1.3rem", fontWeight: 800 }}>
-            Paramètres
-          </h2>
+          <h2 style={{ color: "var(--text)", fontSize: "1.3rem", fontWeight: 800 }}>Paramètres</h2>
         </div>
       </div>
 
       <div className="settings-grid">
 
-        {/* ── Profil ── */}
+        {/* Profil */}
         <Section title="Profil & Boutique">
           <form onSubmit={handleSaveProfile} className="settings-form">
-
             <div className="settings-field">
               <label>Nom d'affichage</label>
               <div className="settings-input-wrap">
                 <i className="bi bi-person" />
-                <input
-                  type="text"
-                  placeholder="Admin"
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                />
+                <input type="text" placeholder="Admin" value={name} onChange={e => setName(e.target.value)} />
               </div>
             </div>
-
             <div className="settings-field">
               <label>Nom de la boutique</label>
               <div className="settings-input-wrap">
                 <i className="bi bi-shop" />
-                <input
-                  type="text"
-                  placeholder="GetHere"
-                  value={boutique}
-                  onChange={e => setBoutique(e.target.value)}
-                />
+                <input type="text" placeholder="GetHere" value={boutique} onChange={e => setBoutique(e.target.value)} />
               </div>
             </div>
-
             <div className="settings-field">
-              <label>Numéro de téléphone (connexion)</label>
+              <label>Numéro de téléphone</label>
               <div className="settings-input-wrap">
                 <i className="bi bi-phone" />
-                <input
-                  type="tel"
-                  placeholder="+229 01 00 00 00 00"
-                  value={phone}
-                  onChange={e => setPhone(e.target.value)}
-                />
+                <input type="tel" placeholder="+229 01 00 00 00 00" value={phone} onChange={e => setPhone(e.target.value)} />
               </div>
-              <span className="settings-hint">Ce numéro sert à la connexion et aux liens WhatsApp.</span>
+              <span className="settings-hint">Ce numéro sert à la connexion.</span>
             </div>
-
             {profileSaved && <Toast text="Profil mis à jour !" />}
-
-            <button type="submit" className="btn-primary settings-save-btn">
-              <i className="bi bi-check-lg" /> Enregistrer
+            <button type="submit" className="btn-primary settings-save-btn" disabled={profileLoading}>
+              {profileLoading ? <><span className="lp__spinner" /> Enregistrement…</> : <><i className="bi bi-check-lg" /> Enregistrer</>}
             </button>
           </form>
         </Section>
 
-        {/* ── Mot de passe ── */}
+        {/* Mot de passe */}
         <Section title="Changer le mot de passe">
           <form onSubmit={handleSavePwd} className="settings-form">
-
             <div className="settings-field">
               <label>Mot de passe actuel</label>
               <div className="settings-input-wrap">
                 <i className="bi bi-lock" />
-                <input
-                  type={showCurrent ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={currentPwd}
-                  onChange={e => { setCurrentPwd(e.target.value); setPwdError(""); }}
-                  autoComplete="current-password"
-                />
+                <input type={showCurrent ? "text" : "password"} placeholder="••••••••"
+                  value={currentPwd} onChange={e => { setCurrentPwd(e.target.value); setPwdError(""); }}
+                  autoComplete="current-password" />
                 <button type="button" className="settings-eye" onClick={() => setShowCurrent(v => !v)}>
                   <i className={`bi bi-eye${showCurrent ? "-slash" : ""}`} />
                 </button>
               </div>
             </div>
-
             <div className="settings-field">
               <label>Nouveau mot de passe</label>
               <div className="settings-input-wrap">
                 <i className="bi bi-lock-fill" />
-                <input
-                  type={showNew ? "text" : "password"}
-                  placeholder="Minimum 6 caractères"
-                  value={newPwd}
-                  onChange={e => { setNewPwd(e.target.value); setPwdError(""); }}
-                  autoComplete="new-password"
-                />
+                <input type={showNew ? "text" : "password"} placeholder="Minimum 6 caractères"
+                  value={newPwd} onChange={e => { setNewPwd(e.target.value); setPwdError(""); }}
+                  autoComplete="new-password" />
                 <button type="button" className="settings-eye" onClick={() => setShowNew(v => !v)}>
                   <i className={`bi bi-eye${showNew ? "-slash" : ""}`} />
                 </button>
               </div>
             </div>
-
             <div className="settings-field">
               <label>Confirmer le nouveau mot de passe</label>
               <div className="settings-input-wrap">
                 <i className="bi bi-lock-fill" />
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={confirmPwd}
-                  onChange={e => { setConfirmPwd(e.target.value); setPwdError(""); }}
-                  autoComplete="new-password"
-                />
+                <input type="password" placeholder="••••••••"
+                  value={confirmPwd} onChange={e => { setConfirmPwd(e.target.value); setPwdError(""); }}
+                  autoComplete="new-password" />
               </div>
             </div>
-
-            {/* Indicateur force */}
             {newPwd && <PasswordStrength pwd={newPwd} />}
-
-            {pwdError && (
-              <div className="settings-error">
-                <i className="bi bi-exclamation-circle" /> {pwdError}
-              </div>
-            )}
+            {pwdError && <div className="settings-error"><i className="bi bi-exclamation-circle" /> {pwdError}</div>}
             {pwdSaved && <Toast text="Mot de passe modifié !" />}
-
-            <button type="submit" className="btn-primary settings-save-btn">
-              <i className="bi bi-shield-check" /> Changer le mot de passe
+            <button type="submit" className="btn-primary settings-save-btn" disabled={pwdLoading}>
+              {pwdLoading ? <><span className="lp__spinner" /> En cours…</> : <><i className="bi bi-shield-check" /> Changer le mot de passe</>}
             </button>
           </form>
         </Section>
 
-        {/* ── Infos app ── */}
+        {/* À propos */}
         <Section title="À propos">
           <div className="settings-about">
-            <div className="settings-about__row">
-              <span>Version</span>
-              <strong>1.0.0</strong>
-            </div>
-            <div className="settings-about__row">
-              <span>Environnement</span>
-              <strong>Développement</strong>
-            </div>
-            <div className="settings-about__row">
-              <span>Données</span>
-              <strong>Stockage local (localStorage)</strong>
-            </div>
+            <div className="settings-about__row"><span>Version</span><strong>1.0.0</strong></div>
+            <div className="settings-about__row"><span>Backend</span><strong>Render · Node.js + Express</strong></div>
+            <div className="settings-about__row"><span>Base de données</span><strong>Supabase (PostgreSQL)</strong></div>
+            <div className="settings-about__row"><span>Stockage images</span><strong>Supabase Storage</strong></div>
             <div className="settings-about__row">
               <span>Site principal</span>
               <a href="https://get-here.netlify.app" target="_blank" rel="noreferrer">
@@ -207,25 +168,6 @@ export default function Settings() {
               </a>
             </div>
           </div>
-
-          {/* Reset données */}
-          <div className="settings-danger-zone">
-            <span className="label-sm" style={{ color: "#f44336" }}>Zone dangereuse</span>
-            <p>Réinitialiser toutes les données (produits, commandes) aux valeurs par défaut.</p>
-            <button
-              className="btn-danger"
-              onClick={() => {
-                if (window.confirm("Réinitialiser toutes les données ? Cette action est irréversible.")) {
-                  localStorage.removeItem("gh_admin_products");
-                  localStorage.removeItem("gh_admin_orders");
-                  localStorage.removeItem("gh_admin_categories");
-                  window.location.reload();
-                }
-              }}
-            >
-              <i className="bi bi-arrow-counterclockwise" /> Réinitialiser les données
-            </button>
-          </div>
         </Section>
 
       </div>
@@ -233,36 +175,20 @@ export default function Settings() {
   );
 }
 
-/* ── Sous-composants ── */
-
 function Toast({ text }) {
-  return (
-    <div className="settings-toast">
-      <i className="bi bi-check-circle-fill" /> {text}
-    </div>
-  );
+  return <div className="settings-toast"><i className="bi bi-check-circle-fill" /> {text}</div>;
 }
 
 function PasswordStrength({ pwd }) {
-  const score = [
-    pwd.length >= 8,
-    /[A-Z]/.test(pwd),
-    /[0-9]/.test(pwd),
-    /[^A-Za-z0-9]/.test(pwd),
-  ].filter(Boolean).length;
-
-  const labels = ["Très faible", "Faible", "Moyen", "Fort", "Très fort"];
-  const colors = ["#f44336", "#ff5500", "#ffc107", "#4caf50", "#25d366"];
-
+  const score = [pwd.length >= 8, /[A-Z]/.test(pwd), /[0-9]/.test(pwd), /[^A-Za-z0-9]/.test(pwd)].filter(Boolean).length;
+  const labels = ["Très faible","Faible","Moyen","Fort","Très fort"];
+  const colors = ["#f44336","#ff5500","#ffc107","#4caf50","#25d366"];
   return (
     <div className="pwd-strength">
       <div className="pwd-strength__bars">
         {[0,1,2,3].map(i => (
-          <div
-            key={i}
-            className="pwd-strength__bar"
-            style={{ background: i < score ? colors[score] : "rgba(255,255,255,0.08)" }}
-          />
+          <div key={i} className="pwd-strength__bar"
+            style={{ background: i < score ? colors[score] : "rgba(255,255,255,0.08)" }} />
         ))}
       </div>
       <span style={{ color: colors[score] }}>{labels[score]}</span>

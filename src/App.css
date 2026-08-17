@@ -144,3 +144,38 @@
   /* Page header compact */
   .page-header { margin-bottom: 1.2rem; }
 }
+
+/* ── États loading / error ─────────────────────────────── */
+.page-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+}
+.page-spinner, .ov-spinner {
+  width: 32px; height: 32px;
+  border: 3px solid rgba(255,85,0,0.15);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin-global 0.7s linear infinite;
+}
+.upload-spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin-global 0.65s linear infinite;
+  display: inline-block;
+}
+@keyframes spin-global { to { transform: rotate(360deg); } }
+
+.overview-loading {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 50vh;
+}
+.page-error, .overview-error {
+  display: flex; align-items: center; gap: 0.6rem;
+  color: #f44336; font-size: 0.85rem;
+  padding: 2rem; justify-content: center;
+}

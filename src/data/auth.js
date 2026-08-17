@@ -1,42 +1,38 @@
-// ── Auth store ─────────────────────────────────────────────
-// Stockage simple en localStorage.
-// En prod, remplacer par une vraie API + JWT.
+// ── Auth — dashboard ──────────────────────────────────────
+// Utilise l'API backend. Le JWT est stocké dans localStorage.
 
-const AUTH_KEY    = "gh_admin_auth";
-const SESSION_KEY = "gh_admin_session";
+import { apiLogin, apiGetMe, setToken, clearToken, getToken } from "./api";
 
-const DEFAULT_CREDENTIALS = {
-  phone:    "+229 01 29 14 01 43",
-  password: "gethere2026",          // mot de passe par défaut
-  name:     "Admin",
-  boutique: "GetHere",
+// Session active si token présent
+export const isAuthenticated = () => Boolean(getToken());
+
+// Connexion → appel API → stocke le token
+export const login = async (phone, password) => {
+  const data = await apiLogin(phone, password); // lance une exception si échec
+  setToken(data.token);
+  // Stocke les infos admin pour affichage immédiat
+  localStorage.setItem("gh_admin_info", JSON.stringify(data.admin));
+  return data;
 };
 
-// ── Credentials ───────────────────────────────────────────
-export const getCredentials = () => {
-  const raw = localStorage.getItem(AUTH_KEY);
-  return raw ? JSON.parse(raw) : DEFAULT_CREDENTIALS;
+export const logout = () => {
+  clearToken();
+  localStorage.removeItem("gh_admin_info");
 };
 
-export const saveCredentials = (data) =>
-  localStorage.setItem(AUTH_KEY, JSON.stringify({ ...getCredentials(), ...data }));
+// Infos admin en cache local (évite un appel API à chaque render)
+export const getAdminInfo = () => {
+  const raw = localStorage.getItem("gh_admin_info");
+  return raw ? JSON.parse(raw) : { name: "Admin", phone: "", boutique: "GetHere" };
+};
 
-// ── Session ───────────────────────────────────────────────
-export const isAuthenticated = () =>
-  localStorage.getItem(SESSION_KEY) === "1";
-
-export const login = (phone, password) => {
-  const creds = getCredentials();
-  // Compare numéro normalisé + mot de passe
-  const normalizePhone = (p) => p.replace(/\s/g, "");
-  if (
-    normalizePhone(creds.phone) === normalizePhone(phone) &&
-    creds.password === password
-  ) {
-    localStorage.setItem(SESSION_KEY, "1");
-    return true;
+// Rafraîchit les infos depuis l'API et met à jour le cache
+export const refreshAdminInfo = async () => {
+  try {
+    const { admin } = await apiGetMe();
+    localStorage.setItem("gh_admin_info", JSON.stringify(admin));
+    return admin;
+  } catch {
+    return getAdminInfo();
   }
-  return false;
 };
-
-export const logout = () => localStorage.removeItem(SESSION_KEY);
