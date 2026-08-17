@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { createProduct, updateProduct, normalizeProduct } from "../data/store";
-import { apiGetProduct, apiUploadImages, apiDeleteImage, apiGetCategories, apiCreateCategory } from "../data/api";
+import { apiGetProduct, apiUploadImages, apiDeleteImage, apiGetCategories } from "../data/api";
 import "./ProductForm.css";
 
 const MAX_IMAGES = 3;
@@ -22,14 +22,12 @@ export default function ProductForm() {
   const [saved,      setSaved]    = useState(false);
   const [saving,     setSaving]   = useState(false);
   const [uploading,  setUploading]= useState(false);
-  const [categories, setCats]     = useState([]);
-  const [newCatInput, setNewCatInput] = useState("");
-  const [showNewCat,  setShowNewCat]  = useState(false);
+  const [categories, setCategories] = useState([]);
   const fileRef = useRef();
 
   /* ── Chargement catégories ── */
   useEffect(() => {
-    apiGetCategories().then(r => setCats(r.categories ?? [])).catch(() => {});
+    apiGetCategories().then(r => setCategories(r.categories ?? [])).catch(() => {});
   }, []);
 
   /* ── Chargement produit en édition ── */
@@ -78,20 +76,7 @@ export default function ProductForm() {
     setForm(f => ({ ...f, images: f.images.filter((_, i) => i !== idx) }));
   };
 
-  /* ── Nouvelle catégorie ── */
-  const handleAddCat = async () => {
-    const label = newCatInput.trim();
-    if (!label) return;
-    try {
-      const { category } = await apiCreateCategory(label);
-      setCats(prev => [...prev, category]);
-      set("category", category.id);
-    } catch (err) {
-      alert(err.message);
-    }
-    setNewCatInput("");
-    setShowNewCat(false);
-  };
+  /* ── Nouvelle catégorie — supprimée pour l'instant ── */
 
   /* ── Validation ── */
   const validate = () => {
@@ -180,25 +165,9 @@ export default function ProductForm() {
             <div className="form-row-2">
               <div className="form-group">
                 <label>Catégorie *</label>
-                <div className="cat-select-wrap">
-                  <select value={form.category} onChange={e => {
-                    if (e.target.value === "__new__") setShowNewCat(true);
-                    else set("category", e.target.value);
-                  }}>
-                    {categories.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
-                    <option value="__new__">+ Nouvelle catégorie…</option>
-                  </select>
-                </div>
-                {showNewCat && (
-                  <div className="new-cat-row">
-                    <input type="text" placeholder="Nom de la catégorie"
-                      value={newCatInput} onChange={e => setNewCatInput(e.target.value)}
-                      onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleAddCat(); } }}
-                      autoFocus />
-                    <button type="button" className="new-cat-add" onClick={handleAddCat}><i className="bi bi-check-lg" /></button>
-                    <button type="button" className="new-cat-cancel" onClick={() => { setShowNewCat(false); setNewCatInput(""); }}><i className="bi bi-x-lg" /></button>
-                  </div>
-                )}
+                <select value={form.category} onChange={e => set("category", e.target.value)}>
+                  {categories.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+                </select>
               </div>
 
               <div className="form-group">
