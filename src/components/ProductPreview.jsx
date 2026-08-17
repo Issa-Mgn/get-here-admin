@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
-import { formatPrice, getCategories } from "../data/store";
+import { formatPrice } from "../data/store";
+import { apiGetCategories } from "../data/api";
 import "./ProductPreview.css";
 
 export default function ProductPreview({ product, onClose }) {
   const [activeImg, setActiveImg] = useState(0);
   const [selectedSize,  setSelectedSize]  = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
-  const [tab, setTab] = useState("description");
+  const [tab,      setTab]      = useState("description");
+  const [categories, setCats]   = useState([]);
 
   // Ferme avec Escape
   useEffect(() => {
@@ -19,8 +21,15 @@ export default function ProductPreview({ product, onClose }) {
     };
   }, [onClose]);
 
+  // Charge les catégories pour afficher le label
+  useEffect(() => {
+    apiGetCategories()
+      .then(r => setCats(r.categories ?? []))
+      .catch(() => {});
+  }, []);
+
   const gallery  = product.images?.length ? product.images : (product.image ? [product.image] : []);
-  const catLabel = getCategories().find(c => c.id === product.category)?.label || product.category;
+  const catLabel = categories.find(c => c.id === product.category)?.label || product.category;
   const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : null;
 
   const prev = () => setActiveImg(i => (i - 1 + gallery.length) % gallery.length);
