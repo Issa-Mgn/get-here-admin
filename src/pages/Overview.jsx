@@ -93,7 +93,7 @@ export default function Overview() {
       <div className="charts-row">
         <div className="card chart-card chart-card--wide">
           <div className="chart-header">
-            <div><span className="label-sm">Cette semaine</span><h3>Visites & Commandes</h3></div>
+            <div><span className="label-sm">Cette semaine</span><h3>Ventes & Commandes</h3></div>
           </div>
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={activity} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
@@ -111,7 +111,7 @@ export default function Overview() {
               <XAxis dataKey="date" tick={{ fill: "rgba(240,235,227,0.3)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "rgba(240,235,227,0.3)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} />
-              <Area type="monotone" dataKey="visits" name="Visites"    stroke="#ff5500" strokeWidth={2} fill="url(#gradVisits)" dot={false} />
+              <Area type="monotone" dataKey="visits" name="Ventes"    stroke="#ff5500" strokeWidth={2} fill="url(#gradVisits)" dot={false} />
               <Area type="monotone" dataKey="orders"  name="Commandes" stroke="#25d366" strokeWidth={2} fill="url(#gradOrders)" dot={false} />
             </AreaChart>
           </ResponsiveContainer>
