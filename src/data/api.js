@@ -2,7 +2,7 @@
 // Tous les appels vers le backend Render.
 // Le token JWT est stocké dans localStorage sous "gh_token".
 
-export const API_URL = import.meta.env.VITE_API_URL || "https://gethere-api.onrender.com";
+export const API_URL = import.meta.env.VITE_API_URL || "https://get-here-server-nd17.onrender.com";
 
 const TOKEN_KEY = "gh_token";
 
