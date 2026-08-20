@@ -93,7 +93,7 @@ export default function Overview() {
       <div className="charts-row">
         <div className="card chart-card chart-card--wide">
           <div className="chart-header">
-            <div><span className="label-sm">Cette semaine</span><h3>Ventes & Commandes</h3></div>
+            <div><span className="label-sm">Cette semaine</span><h3>Visites & Commandes</h3></div>
           </div>
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={activity} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>

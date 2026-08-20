@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+﻿import { NavLink } from "react-router-dom";
 import logo from "../assets/logo.webp";
 import "./Sidebar.css";
 
@@ -38,14 +38,14 @@ export function Sidebar({ collapsed, setCollapsed }) {
       {/* Footer */}
       <div className="sidebar__footer">
         <a
-          href="https://wa.me/2290129140143"
+          href="https://wa.me/2290191463965"
           target="_blank"
           rel="noreferrer"
           className="sidebar__wa"
           title={collapsed ? "WhatsApp" : ""}
         >
           <i className="bi bi-whatsapp" />
-          {!collapsed && <span>+229 01 29 14 01 43</span>}
+          {!collapsed && <span>+229 01 91 46 39 65</span>}
         </a>
         <button
           className="sidebar__toggle"

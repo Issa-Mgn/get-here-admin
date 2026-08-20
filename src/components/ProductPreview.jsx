@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { formatPrice } from "../data/store";
 import { apiGetCategories } from "../data/api";
 import "./ProductPreview.css";
@@ -41,7 +41,7 @@ export default function ProductPreview({ product, onClose }) {
     const msg = encodeURIComponent(
       `Bonjour GetHere ! 👋\n\nJe veux commander :\n*${product.name}*${sizeStr}${colorStr}\n\nPrix : *${formatPrice(product.price)}*\n\nMerci de confirmer la disponibilité 🙏`
     );
-    return `https://wa.me/2290129140143?text=${msg}`;
+    return `https://wa.me/2290191463965?text=${msg}`;
   };
 
   return (

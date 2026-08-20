@@ -219,9 +219,11 @@ export default function Activity() {
               <XAxis dataKey="name" tick={{ fill: "rgba(240,235,227,0.3)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "rgba(240,235,227,0.3)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} />
-              {statusData.map((d, i) => (
-                <Bar key={i} dataKey="value" name={d.name} fill={d.color} radius={[4, 4, 0, 0]} />
-              ))}
+              <Bar dataKey="value" name="Commandes" radius={[4, 4, 0, 0]}>
+                {statusData.map((d, i) => (
+                  <Cell key={i} fill={d.color} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
           <div className="status-legend">
